@@ -11,7 +11,7 @@ import PageHeader from '../components/PageHeader'
 import { ErrorState, Money, PageSkeleton, PriceChange, StatCard, StatusPill } from '../components/ui'
 import { ResponsiveTable } from '../components/ui/ResponsiveTable'
 import { useT } from '../i18n'
-import { ExpiringCard, HeldCard, PriceReviewsCard } from './HomeStock'
+import { DamagedCard, ExpiringCard, HeldCard, PriceReviewsCard } from './HomeStock'
 import type { TextKey } from '../i18n/en'
 
 const REFRESH_MS = 60_000
@@ -39,6 +39,7 @@ export default function Home() {
         <TodayCard q={today} />
         {can('grn.create') && <PriceReviewsCard />}
         {can('stock.read') && <HeldCard />}
+        {can('stock.read') && <DamagedCard />}
         {can('stock.read') && <ExpiringCard />}
         {can('orders.read') && <OrdersCard q={summary} />}
         <Row gutter={[16, 16]}>

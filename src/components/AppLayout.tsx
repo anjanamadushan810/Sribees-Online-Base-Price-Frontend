@@ -14,6 +14,7 @@ import {
   SunOutlined,
   TeamOutlined,
   UserOutlined,
+  WarningOutlined,
   MoreOutlined,
 } from '@ant-design/icons'
 import type { InputRef } from 'antd'
@@ -48,6 +49,7 @@ const GROUPS: NavGroup[] = [
     { key: '/quick-buy', label: 'nav.quickBuy', icon: <ShoppingOutlined />, permission: 'grn.create' },
     { key: '/labels', label: 'nav.labels', icon: <QrcodeOutlined />, permission: 'stock.read' },
     { key: '/held-stock', label: 'nav.heldStock', icon: <InboxOutlined />, permission: 'stock.read' },
+    { key: '/damaged', label: 'nav.damaged', icon: <WarningOutlined />, permission: 'stock.read' },
   ] },
   { label: 'nav.group.setup', items: [
     { key: '/branches', label: 'nav.branches', icon: <TeamOutlined />, permission: 'branches.read' },

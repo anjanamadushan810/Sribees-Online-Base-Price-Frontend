@@ -145,3 +145,25 @@ export function HeldCard() {
     </Card>
   )
 }
+
+/** Damaged goods waiting for a decision or for the supplier's new goods (owner 2026-11-29). */
+export function DamagedCard() {
+  const { t } = useT()
+  const navigate = useNavigate()
+  const q = useQuery({
+    queryKey: ['damaged-summary'], refetchInterval: REFRESH_MS,
+    queryFn: async () => (await api.get<{ waiting: number; replace_due: number; units: number }>('/stock/damaged/summary')).data,
+  })
+  if (!q.data || q.data.waiting + q.data.replace_due <= 0) return null
+  const d = q.data
+  return (
+    <Card title={t('dg.title')} styles={{ body: { padding: 16 } }}
+      extra={<Button onClick={() => navigate('/damaged')}>{t('hs.open')}</Button>}>
+      <Space wrap size="large">
+        {d.waiting > 0 && <StatusPill tone="danger">{t('dg.waiting')}: {d.waiting}</StatusPill>}
+        {d.replace_due > 0 && <StatusPill tone="warning">{t('dg.replaceDue')}: {d.replace_due}</StatusPill>}
+        <span>{t('dg.units')}: <b>{d.units}</b></span>
+      </Space>
+    </Card>
+  )
+}

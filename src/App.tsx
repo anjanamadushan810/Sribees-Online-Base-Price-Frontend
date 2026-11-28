@@ -20,6 +20,7 @@ const QuickBuy = lazy(() => import('./pages/QuickBuy'))
 const Reorder = lazy(() => import('./pages/Reorder'))
 const ReceiveGoods = lazy(() => import('./pages/ReceiveGoods'))
 const HeldStock = lazy(() => import('./pages/HeldStock'))
+const Damaged = lazy(() => import('./pages/Damaged'))
 
 export default function App() {
   const { me, ready } = useAuth()
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="/held" element={<Held />} />
           <Route path="/labels" element={<Labels />} />
           <Route path="/held-stock" element={<HeldStock />} />
+          <Route path="/damaged" element={<Damaged />} />
           <Route path="/quick-buy" element={<QuickBuy />} />
           <Route path="/reorder" element={<Reorder />} />
           <Route path="/branches" element={<Branches />} />
