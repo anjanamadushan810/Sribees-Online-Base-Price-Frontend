@@ -216,6 +216,9 @@ export default function ReceiveGoods() {
   const [date, setDate] = useState<Dayjs>(dayjs())
   const [billNo, setBillNo] = useState('')
   const [billTotal, setBillTotal] = useState('')
+  // owner 2026-11-30: lines at the bill's printed prices; the bill total is what was really paid
+  // and the server takes the difference off every line at one rate
+  const [discount, setDiscount] = useState(false)
   const [photo, setPhoto] = useState<File | null>(null)
 
   const page = useQuery({
@@ -261,6 +264,7 @@ export default function ReceiveGoods() {
     mutationFn: async () => (await api.post<Receipt>(`/orders/${id}/receipts`, {
       received_date: date.format('YYYY-MM-DD'), invoice_no: billNo.trim() || null,
       invoice_total: billTotal.trim() || null, transport_charge: charge.trim() || '0',
+      bill_discount: discount,
       lines: receiptLines(lines, all),
     })).data,
     onSuccess: async (r) => {
@@ -273,6 +277,7 @@ export default function ReceiveGoods() {
       }
       setExtras([])
       setTyped({})
+      setDiscount(false)
       for (const key of ['receiving', 'receipts', 'order']) void qc.invalidateQueries({ queryKey: [key, id] })
       void qc.invalidateQueries({ queryKey: ['orders'] })
     },
@@ -282,6 +287,10 @@ export default function ReceiveGoods() {
   const goods = goodsCents(lines, all)
   const chargeCents = isValidAmount(charge) ? toCents(charge) : 0
   const short = shortUnits(lines, all)
+  // the bill total is the goods only (owner 2026-11-30); transport is entered on its own
+  const paid = billTotal && isValidAmount(billTotal) ? toCents(billTotal) : null
+  const off = discount && paid !== null && paid < goods ? goods - paid : 0
+  const differs = !discount && paid !== null && Math.abs(paid - goods) >= 100
 
   const submit = () => {
     const bad = problem(lines, all, charge)
@@ -291,10 +300,19 @@ export default function ReceiveGoods() {
       message.warning(`${t(`rcv.bad.${bad.kind}`)}${where}`)
       return
     }
+    if (discount && (paid === null || paid >= goods)) {
+      message.warning(t(paid === null ? 'rcv.discountNeedsTotal' : 'rcv.discountNotLower'))
+      return
+    }
     const over = overUnits(lines, all)
     modal.confirm({
       title: short ? fmt(t('rcv.shortTitle'), { n: short }) : t('rcv.confirm'),
-      content: (short || over.length) ? <>
+      content: (short || over.length || differs || off) ? <>
+        {differs && <Alert style={{ marginBottom: 8 }} type="warning" showIcon message={fmt(t('rcv.totalsDiffer'), {
+          goods: formatMoney(fromCents(goods)), paid: formatMoney(fromCents(paid ?? 0)),
+          diff: formatMoney(fromCents(goods - (paid ?? 0))) })} />}
+        {off > 0 && <p>{fmt(t('rcv.discountPreview'), { d: formatMoney(fromCents(off)),
+          p: (off / goods * 100).toFixed(1) })}</p>}
         {short ? <p>{t('rcv.shortText')}</p> : null}
         {over.length > 0 && <Alert type="warning" showIcon message={t('rcv.overTitle')}
           description={<ul style={{ margin: 0, paddingLeft: 18 }}>{over.map((x) => <li key={x.line.order_line_id}>
@@ -331,6 +349,9 @@ export default function ReceiveGoods() {
               <Form.Item label={t('qb.billTotal')}>
                 <Input style={{ width: 160 }} prefix="Rs" inputMode="decimal" value={billTotal}
                   onChange={(e) => setBillTotal(e.target.value.trim())} />
+              </Form.Item>
+              <Form.Item label={t('rcv.billDiscount')} extra={t('rcv.billDiscountHint')} style={{ maxWidth: 320 }}>
+                <Switch checked={discount} onChange={setDiscount} aria-label={t('rcv.billDiscount')} />
               </Form.Item>
               <Form.Item label={t('rcv.photo')} extra={t('rcv.photoHint')}>
                 <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment"
@@ -372,8 +393,14 @@ export default function ReceiveGoods() {
             <span>{t('rcv.transport')}: <b>Rs {formatMoney(fromCents(chargeCents))}</b></span>
             <span>{t('rcv.total')}: <b>Rs {formatMoney(fromCents(goods + chargeCents))}</b></span>
           </Space>
-          {billTotal && isValidAmount(billTotal) && toCents(billTotal) !== goods + chargeCents && (
-            <Alert style={{ marginTop: 12 }} type="warning" showIcon message={t('rcv.billDiffers')} />
+          {differs && (
+            <Alert style={{ marginTop: 12 }} type="warning" showIcon message={fmt(t('rcv.totalsDiffer'), {
+              goods: formatMoney(fromCents(goods)), paid: formatMoney(fromCents(paid ?? 0)),
+              diff: formatMoney(fromCents(goods - (paid ?? 0))) })} />
+          )}
+          {off > 0 && (
+            <Alert style={{ marginTop: 12 }} type="success" showIcon message={fmt(t('rcv.discountPreview'), {
+              d: formatMoney(fromCents(off)), p: (off / goods * 100).toFixed(1) })} />
           )}
           <div style={{ marginTop: 16 }}>
             <Button type="primary" size="large" icon={<InboxOutlined />} loading={save.isPending}
