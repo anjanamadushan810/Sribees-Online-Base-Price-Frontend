@@ -231,6 +231,7 @@ export interface BasePriceRow {
   supplier_id: string
   order_id: string
   unit_price: string
+  pre_transport_price?: string | null
   mrp: string | null
   recorded_at: string
   voided_at: string | null

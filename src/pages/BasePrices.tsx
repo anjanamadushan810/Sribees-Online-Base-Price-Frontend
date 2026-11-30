@@ -36,6 +36,7 @@ export default function BasePrices() {
         onCardClick={(r) => setOpen(r.online_product_id)}
         cardFields={[
           { label: t('bp.col.product'), render: (r) => r.product_name },
+          { label: t('bp.col.before'), render: (r) => <Money value={r.pre_transport_price ?? null} /> },
           { label: t('bp.col.base'), render: (r) => <Money value={r.unit_price} /> },
           { label: t('bp.col.sell'), render: (r) => <Money value={r.mrp} /> },
           { label: t('bp.col.supplier'), render: (r) => r.supplier_name },
@@ -44,6 +45,7 @@ export default function BasePrices() {
         onRow={(r) => ({ onClick: () => setOpen(r.online_product_id), style: { cursor: 'pointer' } })}
         columns={[
           { title: t('bp.col.product'), dataIndex: 'product_name' },
+          { title: t('bp.col.before'), dataIndex: 'pre_transport_price', align: 'right', render: (v: string | null) => <Money value={v ?? null} /> },
           { title: t('bp.col.base'), dataIndex: 'unit_price', align: 'right', render: (v: string) => <Money value={v} /> },
           { title: t('bp.col.sell'), dataIndex: 'mrp', align: 'right', render: (v: string | null) => <Money value={v} /> },
           { title: t('bp.col.supplier'), dataIndex: 'supplier_name', render: (v: string) => <StatusPill tone="neutral">{v}</StatusPill> },
